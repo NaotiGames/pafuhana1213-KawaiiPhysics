@@ -715,17 +715,17 @@ namespace KawaiiPhysicsWindScopeWindowPrivate
 
 	// 契約: Slate 型に依存せず、時刻順サンプル列をグラフローカル座標のポリラインへ変換する。
 	// 入力の時刻・値範囲は呼び出し側が確定し、範囲外の時刻サンプルはここで捨てる。
-	static TArray<FVector2D> BuildWindScopePolylinePoints(
+	static TArray<FVector2f> BuildWindScopePolylinePoints(
 		const TArray<FKawaiiProceduralWindScopeSample>& Samples,
 		EKawaiiPhysicsWindScopeComponent Component,
 		float MinTime,
 		float MaxTime,
 		float MinValue,
 		float MaxValue,
-		const FVector2D& GraphOrigin,
-		const FVector2D& GraphSize)
+		const FVector2f& GraphOrigin,
+		const FVector2f& GraphSize)
 	{
-		TArray<FVector2D> Points;
+		TArray<FVector2f> Points;
 		Points.Reserve(Samples.Num());
 		const float TimeSpan = FMath::Max(MaxTime - MinTime, KINDA_SMALL_NUMBER);
 		const float ValueSpan = FMath::Max(MaxValue - MinValue, KINDA_SMALL_NUMBER);
@@ -741,23 +741,23 @@ namespace KawaiiPhysicsWindScopeWindowPrivate
 			const float Value = GetWindScopeComponentValue(SamplePoint.Sample, Component);
 			const float YRate = (Value - MinValue) / ValueSpan;
 			// Slate のローカル座標はY下向きのため、値が大きいほどYが小さくなるよう反転する
-			Points.Add(FVector2D(
+			Points.Add(FVector2f(
 				GraphOrigin.X + GraphSize.X * XRate,
 				GraphOrigin.Y + GraphSize.Y * (1.0f - YRate)));
 		}
 		return Points;
 	}
 
-	static TArray<FVector2D> BuildWindScopeGhostPolylinePoints(
+	static TArray<FVector2f> BuildWindScopeGhostPolylinePoints(
 		const TArray<FVector2D>& GhostSamples,
 		float MinTime,
 		float MaxTime,
 		float MinValue,
 		float MaxValue,
-		const FVector2D& GraphOrigin,
-		const FVector2D& GraphSize)
+		const FVector2f& GraphOrigin,
+		const FVector2f& GraphSize)
 	{
-		TArray<FVector2D> Points;
+		TArray<FVector2f> Points;
 		Points.Reserve(GhostSamples.Num());
 		const float TimeSpan = FMath::Max(MaxTime - MinTime, KINDA_SMALL_NUMBER);
 		const float ValueSpan = FMath::Max(MaxValue - MinValue, KINDA_SMALL_NUMBER);
@@ -771,7 +771,7 @@ namespace KawaiiPhysicsWindScopeWindowPrivate
 
 			const float XRate = (SamplePoint.X - MinTime) / TimeSpan;
 			const float YRate = (SamplePoint.Y - MinValue) / ValueSpan;
-			Points.Add(FVector2D(
+			Points.Add(FVector2f(
 				GraphOrigin.X + GraphSize.X * XRate,
 				GraphOrigin.Y + GraphSize.Y * (1.0f - YRate)));
 		}
@@ -782,7 +782,7 @@ namespace KawaiiPhysicsWindScopeWindowPrivate
 	void DrawWindScopeDashedLine(FSlateWindowElementList& OutDrawElements,
 	                             int32 LayerId,
 	                             const FGeometry& AllottedGeometry,
-	                             const TArray<FVector2D>& Points,
+	                             const TArray<FVector2f>& Points,
 	                             const FLinearColor& Color,
 	                             float Thickness)
 	{
@@ -790,20 +790,20 @@ namespace KawaiiPhysicsWindScopeWindowPrivate
 		constexpr float GapLength = 4.0f;
 		for (int32 PointIndex = 1; PointIndex < Points.Num(); ++PointIndex)
 		{
-			const FVector2D Start = Points[PointIndex - 1];
-			const FVector2D End = Points[PointIndex];
-			const FVector2D Segment = End - Start;
+			const FVector2f Start = Points[PointIndex - 1];
+			const FVector2f End = Points[PointIndex];
+			const FVector2f Segment = End - Start;
 			const float SegmentLength = Segment.Size();
 			if (SegmentLength <= KINDA_SMALL_NUMBER)
 			{
 				continue;
 			}
 
-			const FVector2D Direction = Segment / SegmentLength;
+			const FVector2f Direction = Segment / SegmentLength;
 			for (float Offset = 0.0f; Offset < SegmentLength; Offset += DashLength + GapLength)
 			{
 				const float DashEndOffset = FMath::Min(Offset + DashLength, SegmentLength);
-				TArray<FVector2D> DashPoints;
+				TArray<FVector2f> DashPoints;
 				DashPoints.Reserve(2);
 				DashPoints.Add(Start + Direction * Offset);
 				DashPoints.Add(Start + Direction * DashEndOffset);
@@ -1102,7 +1102,7 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 	(void)bParentEnabled;
 
 	// 背景を塗る
-	const FVector2D LocalSize = AllottedGeometry.GetLocalSize();
+	const FVector2f LocalSize = AllottedGeometry.GetLocalSize();
 	const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
 	FSlateDrawElement::MakeBox(
 		OutDrawElements,
@@ -1113,8 +1113,8 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 		FLinearColor(0.015f, 0.018f, 0.022f, 1.0f));
 
 	// 描画領域（余白を除いたグラフ内側の矩形）と値レンジを計算
-	const FVector2D GraphOrigin(KawaiiPhysicsWindScopeWindowPrivate::WindScopeGraphPaddingLeft, KawaiiPhysicsWindScopeWindowPrivate::WindScopeGraphPaddingTop);
-	const FVector2D GraphSize(
+	const FVector2f GraphOrigin(KawaiiPhysicsWindScopeWindowPrivate::WindScopeGraphPaddingLeft, KawaiiPhysicsWindScopeWindowPrivate::WindScopeGraphPaddingTop);
+	const FVector2f GraphSize(
 		FMath::Max(LocalSize.X - KawaiiPhysicsWindScopeWindowPrivate::WindScopeGraphPaddingLeft - KawaiiPhysicsWindScopeWindowPrivate::WindScopeGraphPaddingRight, 1.0f),
 		FMath::Max(LocalSize.Y - KawaiiPhysicsWindScopeWindowPrivate::WindScopeGraphPaddingTop - KawaiiPhysicsWindScopeWindowPrivate::WindScopeGraphPaddingBottom, 1.0f));
 	const KawaiiPhysicsWindScopeWindowPrivate::FKawaiiPhysicsWindScopeRange Range = KawaiiPhysicsWindScopeWindowPrivate::ComputeWindScopeRange(Samples, DisplaySeconds, Visibility);
@@ -1128,10 +1128,10 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 	for (int32 GridIndex = 0; GridIndex <= 4; ++GridIndex)
 	{
 		const float X = GraphOrigin.X + GraphSize.X * (static_cast<float>(GridIndex) / 4.0f);
-		TArray<FVector2D> VerticalLine;
+		TArray<FVector2f> VerticalLine;
 		VerticalLine.Reserve(2);
-		VerticalLine.Add(FVector2D(X, GraphOrigin.Y));
-		VerticalLine.Add(FVector2D(X, GraphOrigin.Y + GraphSize.Y));
+		VerticalLine.Add(FVector2f(X, GraphOrigin.Y));
+		VerticalLine.Add(FVector2f(X, GraphOrigin.Y + GraphSize.Y));
 		FSlateDrawElement::MakeLines(
 			OutDrawElements,
 			LayerId + 1,
@@ -1143,10 +1143,10 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 			1.0f);
 
 		const float Y = GraphOrigin.Y + GraphSize.Y * (static_cast<float>(GridIndex) / 4.0f);
-		TArray<FVector2D> HorizontalLine;
+		TArray<FVector2f> HorizontalLine;
 		HorizontalLine.Reserve(2);
-		HorizontalLine.Add(FVector2D(GraphOrigin.X, Y));
-		HorizontalLine.Add(FVector2D(GraphOrigin.X + GraphSize.X, Y));
+		HorizontalLine.Add(FVector2f(GraphOrigin.X, Y));
+		HorizontalLine.Add(FVector2f(GraphOrigin.X + GraphSize.X, Y));
 		FSlateDrawElement::MakeLines(
 			OutDrawElements,
 			LayerId + 1,
@@ -1162,10 +1162,10 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 	if (Range.MinValue <= 0.0f && Range.MaxValue >= 0.0f)
 	{
 		const float ZeroY = GraphOrigin.Y + GraphSize.Y * (1.0f - ((0.0f - Range.MinValue) / (Range.MaxValue - Range.MinValue)));
-		TArray<FVector2D> ZeroLine;
+		TArray<FVector2f> ZeroLine;
 		ZeroLine.Reserve(2);
-		ZeroLine.Add(FVector2D(GraphOrigin.X, ZeroY));
-		ZeroLine.Add(FVector2D(GraphOrigin.X + GraphSize.X, ZeroY));
+		ZeroLine.Add(FVector2f(GraphOrigin.X, ZeroY));
+		ZeroLine.Add(FVector2f(GraphOrigin.X + GraphSize.X, ZeroY));
 		FSlateDrawElement::MakeLines(
 			OutDrawElements,
 			LayerId + 2,
@@ -1186,7 +1186,7 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 		}
 
 		const bool bStrengthCycleSeries = Style.Component == EKawaiiPhysicsWindScopeComponent::StrengthCycle;
-		const TArray<FVector2D> Points = KawaiiPhysicsWindScopeWindowPrivate::BuildWindScopePolylinePoints(
+		const TArray<FVector2f> Points = KawaiiPhysicsWindScopeWindowPrivate::BuildWindScopePolylinePoints(
 			Samples,
 			Style.Component,
 			Range.MinTime,
@@ -1234,7 +1234,7 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 
 	if (GhostSamples.Num() >= 2)
 	{
-		const TArray<FVector2D> GhostPoints = KawaiiPhysicsWindScopeWindowPrivate::BuildWindScopeGhostPolylinePoints(
+		const TArray<FVector2f> GhostPoints = KawaiiPhysicsWindScopeWindowPrivate::BuildWindScopeGhostPolylinePoints(
 			GhostSamples,
 			Range.MinTime,
 			Range.MaxTime,
@@ -1309,10 +1309,10 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 				return;
 			}
 
-			TArray<FVector2D> GuideLine;
+			TArray<FVector2f> GuideLine;
 			GuideLine.Reserve(2);
-			GuideLine.Add(FVector2D(X, GraphOrigin.Y));
-			GuideLine.Add(FVector2D(X, GraphBottom));
+			GuideLine.Add(FVector2f(X, GraphOrigin.Y));
+			GuideLine.Add(FVector2f(X, GraphBottom));
 			FSlateDrawElement::MakeLines(
 				OutDrawElements,
 				LayerId + 5,
@@ -1331,10 +1331,10 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 				return;
 			}
 
-			TArray<FVector2D> GuideLine;
+			TArray<FVector2f> GuideLine;
 			GuideLine.Reserve(2);
-			GuideLine.Add(FVector2D(GraphOrigin.X, Y));
-			GuideLine.Add(FVector2D(GraphRight, Y));
+			GuideLine.Add(FVector2f(GraphOrigin.X, Y));
+			GuideLine.Add(FVector2f(GraphRight, Y));
 			FSlateDrawElement::MakeLines(
 				OutDrawElements,
 				LayerId + 5,
@@ -1353,10 +1353,10 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 				return;
 			}
 
-			TArray<FVector2D> GuideLine;
+			TArray<FVector2f> GuideLine;
 			GuideLine.Reserve(2);
-			GuideLine.Add(FVector2D(GraphOrigin.X, Y));
-			GuideLine.Add(FVector2D(GraphRight, Y));
+			GuideLine.Add(FVector2f(GraphOrigin.X, Y));
+			GuideLine.Add(FVector2f(GraphRight, Y));
 			FSlateDrawElement::MakeLines(
 				OutDrawElements,
 				LayerId + 5,
@@ -1410,8 +1410,8 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 						OutDrawElements,
 						LayerId + 4,
 						AllottedGeometry.ToPaintGeometry(
-							FVector2D(GraphSize.X, BandBottom - BandTop),
-							FSlateLayoutTransform(FVector2D(GraphOrigin.X, BandTop))),
+							FVector2f(GraphSize.X, BandBottom - BandTop),
+							FSlateLayoutTransform(FVector2f(GraphOrigin.X, BandTop))),
 						WhiteBrush,
 					ESlateDrawEffect::None,
 					GuideBandColor);
@@ -1463,29 +1463,29 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 	}
 
 	// 軸ラベル（左=Force、右=StrengthCycle、下=時間）を描画
-	const auto DrawAxisText = [&](const FString& Text, const FVector2D& Position, const FLinearColor& TextColor)
+	const auto DrawAxisText = [&](const FString& Text, const FVector2f& Position, const FLinearColor& TextColor)
 	{
 		FSlateDrawElement::MakeText(
 			OutDrawElements,
 			LayerId + 6,
-			AllottedGeometry.ToPaintGeometry(FVector2D(80.0f, 14.0f), FSlateLayoutTransform(Position)),
+			AllottedGeometry.ToPaintGeometry(FVector2f(80.0f, 14.0f), FSlateLayoutTransform(Position)),
 			Text,
 			AxisFont,
 			ESlateDrawEffect::None,
 			TextColor);
 	};
-	const auto DrawLeftAxisText = [&](const FString& Text, const FVector2D& Position)
+	const auto DrawLeftAxisText = [&](const FString& Text, const FVector2f& Position)
 	{
 		DrawAxisText(Text, Position, AxisColor);
 	};
 
-	DrawLeftAxisText(FString::Printf(TEXT("%.2f"), Range.MaxValue), FVector2D(2.0f, GraphOrigin.Y - 2.0f));
+	DrawLeftAxisText(FString::Printf(TEXT("%.2f"), Range.MaxValue), FVector2f(2.0f, GraphOrigin.Y - 2.0f));
 	if (Range.MinValue <= 0.0f && Range.MaxValue >= 0.0f)
 	{
 		const float ZeroLabelY = GraphOrigin.Y + GraphSize.Y * (1.0f - ((0.0f - Range.MinValue) / (Range.MaxValue - Range.MinValue)));
-		DrawLeftAxisText(TEXT("0.00"), FVector2D(2.0f, ZeroLabelY - 7.0f));
+		DrawLeftAxisText(TEXT("0.00"), FVector2f(2.0f, ZeroLabelY - 7.0f));
 	}
-	DrawLeftAxisText(FString::Printf(TEXT("%.2f"), Range.MinValue), FVector2D(2.0f, GraphOrigin.Y + GraphSize.Y - 14.0f));
+	DrawLeftAxisText(FString::Printf(TEXT("%.2f"), Range.MinValue), FVector2f(2.0f, GraphOrigin.Y + GraphSize.Y - 14.0f));
 
 	for (int32 LabelIndex = 0; LabelIndex <= 4; ++LabelIndex)
 	{
@@ -1497,7 +1497,7 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 		const float TextX = FMath::Clamp(X - LabelWidth * 0.5f, GraphOrigin.X, GraphOrigin.X + GraphSize.X - LabelWidth);
 		DrawLeftAxisText(
 			KawaiiPhysicsWindScopeWindowPrivate::FormatWindScopeSecondsLabel(Seconds),
-			FVector2D(TextX, GraphOrigin.Y + GraphSize.Y + 6.0f));
+			FVector2f(TextX, GraphOrigin.Y + GraphSize.Y + 6.0f));
 	}
 
 	// 右軸は StrengthCycle（倍率）専用なので系列色で描き、目盛は「×N」表記で倍率であることを示す
@@ -1510,7 +1510,7 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 		const float Y = GraphOrigin.Y + GraphSize.Y * (1.0f - ((Value - StrengthCycleAxisMin) / ValueSpan));
 		DrawAxisText(
 			TEXT("×") + KawaiiPhysicsWindScopeWindowPrivate::FormatWindScopeAxisNumber(Value),
-			FVector2D(GraphOrigin.X + GraphSize.X + 4.0f, Y - 7.0f),
+			FVector2f(GraphOrigin.X + GraphSize.X + 4.0f, Y - 7.0f),
 			StrengthCycleAxisColor);
 	};
 	if (StrengthCycleAxisMax <= 5.0f)
@@ -1565,7 +1565,7 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 		}
 		return CursorTextLines;
 	};
-	const auto DrawSampleReadout = [&](const FVector2D& AnchorPosition, const int32 SampleIndex)
+	const auto DrawSampleReadout = [&](const FVector2f& AnchorPosition, const int32 SampleIndex)
 	{
 		const TArray<FCursorTextLine> CursorTextLines = BuildCursorTextLines(SampleIndex);
 		const FSlateFontInfo CursorFont(FCoreStyle::GetDefaultFont(), 9);
@@ -1588,8 +1588,8 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 				OutDrawElements,
 				LayerId + 8,
 				AllottedGeometry.ToPaintGeometry(
-					FVector2D(CursorTextWidth, CursorTextHeight),
-					FSlateLayoutTransform(FVector2D(TextX, TextY + CursorTextHeight * LineIndex))),
+					FVector2f(CursorTextWidth, CursorTextHeight),
+					FSlateLayoutTransform(FVector2f(TextX, TextY + CursorTextHeight * LineIndex))),
 				CursorTextLines[LineIndex].Text,
 				CursorFont,
 				ESlateDrawEffect::None,
@@ -1599,7 +1599,7 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 
 	if (HoverMousePosition.IsSet() && Samples.Num() > 0)
 	{
-		const FVector2D CursorPosition = HoverMousePosition.GetValue();
+		const FVector2f CursorPosition = HoverMousePosition.GetValue();
 		if (CursorPosition.X >= GraphOrigin.X && CursorPosition.X <= GraphRight &&
 			CursorPosition.Y >= GraphOrigin.Y && CursorPosition.Y <= GraphBottom)
 		{
@@ -1629,10 +1629,10 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 				--ClosestIndex;
 			}
 
-			TArray<FVector2D> CursorLine;
+			TArray<FVector2f> CursorLine;
 			CursorLine.Reserve(2);
-			CursorLine.Add(FVector2D(CursorPosition.X, GraphOrigin.Y));
-			CursorLine.Add(FVector2D(CursorPosition.X, GraphBottom));
+			CursorLine.Add(FVector2f(CursorPosition.X, GraphOrigin.Y));
+			CursorLine.Add(FVector2f(CursorPosition.X, GraphBottom));
 			FSlateDrawElement::MakeLines(
 				OutDrawElements,
 				LayerId + 7,
@@ -1652,7 +1652,7 @@ int32 SKawaiiPhysicsWindScopeGraph::OnPaint(const FPaintArgs& Args,
 		const int32 LatestIndex = Samples.Num() - 1;
 		const float ValueSpan = FMath::Max(Range.MaxValue - Range.MinValue, KINDA_SMALL_NUMBER);
 		const float TotalY = GraphOrigin.Y + GraphSize.Y * (1.0f - ((Samples[LatestIndex].Sample.Total - Range.MinValue) / ValueSpan));
-		DrawSampleReadout(FVector2D(GraphRight, FMath::Clamp(TotalY, GraphOrigin.Y, GraphBottom)), LatestIndex);
+		DrawSampleReadout(FVector2f(GraphRight, FMath::Clamp(TotalY, GraphOrigin.Y, GraphBottom)), LatestIndex);
 	}
 
 	return LayerId + 9;

@@ -34,7 +34,7 @@ void FKawaiiPhysicsEdStyle::Initialize()
 	StyleSet->SetContentRoot(FPaths::Combine(KawaiiPhysicsPlugin->GetBaseDir(), TEXT("Resources")));
 	StyleSet->Set(
 		TEXT("KawaiiPhysics.TabIcon"),
-		new FSlateImageBrush(StyleSet->RootToContentDir(TEXT("Icon128"), TEXT(".png")), FVector2D(16.0f, 16.0f)));
+		new FSlateImageBrush(StyleSet->RootToContentDir(TEXT("Icon128"), TEXT(".png")), FVector2f(16.0f, 16.0f)));
 
 	FSlateStyleRegistry::RegisterSlateStyle(*StyleSet.Get());
 }

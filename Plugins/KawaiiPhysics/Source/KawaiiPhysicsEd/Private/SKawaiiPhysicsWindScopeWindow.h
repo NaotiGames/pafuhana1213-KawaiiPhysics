@@ -121,7 +121,7 @@ private:
 	FKawaiiPhysicsWindScopeSeriesVisibility Visibility;
 	TOptional<EKawaiiPhysicsWindScopeComponent> HighlightSeries;
 	TOptional<FName> ActiveEditGuide;
-	TOptional<FVector2D> HoverMousePosition;
+	TOptional<FVector2f> HoverMousePosition;
 	const FKawaiiPhysicsWindScopeEditValues* EditValues = nullptr;
 	float DisplaySeconds = 8.0f;
 	bool bPaused = false;
