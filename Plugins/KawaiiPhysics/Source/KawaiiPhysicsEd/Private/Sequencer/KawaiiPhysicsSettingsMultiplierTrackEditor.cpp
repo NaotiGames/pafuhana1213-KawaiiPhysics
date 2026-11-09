@@ -528,12 +528,12 @@ int32 FKawaiiPhysicsSettingsMultiplierSectionInterface::OnPaintSection(FSequence
 
 	constexpr int32 SampleSegments = 32;
 	constexpr float PaddingY = 2.0f;
-	const FVector2D SectionSize = Painter.SectionGeometry.GetLocalSize();
+	const FVector2f SectionSize = Painter.SectionGeometry.GetLocalSize();
 	const float TopY = PaddingY;
 	const float BottomY = FMath::Max(TopY, SectionSize.Y - PaddingY);
 	const FTimeToPixel& TimeToPixel = Painter.GetTimeConverter();
 
-	TArray<FVector2D> Points;
+	TArray<FVector2f> Points;
 	Points.Reserve(SampleSegments + 1);
 	for (int32 SampleIndex = 0; SampleIndex <= SampleSegments; ++SampleIndex)
 	{
@@ -547,7 +547,7 @@ int32 FKawaiiPhysicsSettingsMultiplierSectionInterface::OnPaintSection(FSequence
 		const float Weight = FMath::Clamp(Section->EvaluateWeightAtTime(SampleTime), 0.0f, 1.0f);
 		const float X = TimeToPixel.FrameToPixel(SampleTime);
 		const float Y = FMath::Lerp(BottomY, TopY, Weight);
-		Points.Add(FVector2D(X, Y));
+		Points.Add(FVector2f(X, Y));
 	}
 
 	FSlateDrawElement::MakeLines(

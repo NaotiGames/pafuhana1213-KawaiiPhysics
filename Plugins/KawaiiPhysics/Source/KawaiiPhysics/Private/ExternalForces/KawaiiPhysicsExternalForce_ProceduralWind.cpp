@@ -895,7 +895,7 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::ConsumePendingRequests()
 				!FMath::IsFinite(Request.HoldTime) || !FMath::IsFinite(Request.DecayTime)) { continue; }
 			if (Gusts.Num == FKawaiiProceduralWindGusts::MaxGusts)
 			{
-				UE_LOG(LogKawaiiPhysics, Verbose, TEXT("Procedural wind gust cap exceeded; dropping oldest gust."));
+				UE_LOGF(LogKawaiiPhysics, Verbose, UTF8TEXT("Procedural wind gust cap exceeded; dropping oldest gust."));
 				for (int32 Index = 1; Index < Gusts.Num; ++Index) { Gusts.Items[Index - 1] = Gusts.Items[Index]; }
 				--Gusts.Num;
 			}
@@ -1120,8 +1120,8 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::ResolveSharedWindSource(
 #if !UE_BUILD_SHIPPING
 		if (!LocalRuntimeState->bSharedResolveWarningLogged)
 		{
-			UE_LOG(LogKawaiiPhysics, Warning,
-			       TEXT("ProceduralWind: Shared Wind Tag is None (Source: %s). Falling back to Local source."),
+			UE_LOGF(LogKawaiiPhysics, Warning,
+			       UTF8TEXT("ProceduralWind: Shared Wind Tag is None (Source: %ls). Falling back to Local source."),
 			       *UEnum::GetValueAsString(WindSource));
 			LocalRuntimeState->bSharedResolveWarningLogged = true;
 		}
@@ -1172,8 +1172,8 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::ResolveSharedWindSource(
 		LocalRuntimeState->SharedResolveFailures >= 60 &&
 		!LocalRuntimeState->bSharedResolveWarningLogged)
 	{
-		UE_LOG(LogKawaiiPhysics, Warning,
-		       TEXT("ProceduralWind: Shared Publisher for Shared Wind Tag '%s' was not found. Falling back to Local source."),
+		UE_LOGF(LogKawaiiPhysics, Warning,
+		       UTF8TEXT("ProceduralWind: Shared Publisher for Shared Wind Tag '%ls' was not found. Falling back to Local source."),
 		       *SharedWindTag.ToString());
 		LocalRuntimeState->bSharedResolveWarningLogged = true;
 	}
